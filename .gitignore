@@ -1,0 +1,6 @@
+dist/
+data/
+config.yaml
+galp
+galp.exe
+*.tmp

@@ -1,0 +1,46 @@
+server:
+  host: "0.0.0.0"
+  port: 8899
+  # 仅访问此路径才展示登录页，访问 / 或其他路径直接返回 404
+  # 可通过 ./galp gen-url 随机重置
+  security_path: "/ops-k8x92m"
+  # 留空或首次运行时将自动生成强随机密钥
+  jwt_secret: ""
+  # 若通过 Nginx 反向代理访问，设为 true 以识别真实客户端 IP 和 HTTPS
+  trust_proxy: false
+
+auth:
+  username: "admin"
+  # bcrypt 密码哈希，首次启动自动生成，可通过 ./galp reset-auth 重置
+  password_hash: ""
+
+goaccess:
+  bin_path: "/usr/bin/goaccess"
+  lang: "zh_CN.UTF-8"
+  log_format: "COMBINED"
+  date_format: "%d/%b/%Y"
+  time_format: "%H:%M:%S"
+  # 可选：传递给 goaccess 的额外参数
+  extra_args: []
+
+tasks:
+  # 支持 6 位(含秒，默认每天 00:01) 或 5 位标准 Cron
+  cron: "0 1 0 * * *"
+  nginx_pid: "/run/nginx.pid"
+  # 可选：自定义 Nginx 重载命令（留空则向 nginx_pid 发送 SIGUSR1）
+  # Docker 场景示例: "docker exec nginx nginx -s reopen"
+  reload_cmd: ""
+  retention_days: 30
+  report_dir: "./data/reports"
+  archive_dir: "./data/archives"
+  sites:
+    - name: "default"
+      log_path: "/var/log/nginx/access.log"
+      # 可选：单独覆盖该站点的 GoAccess 日志格式
+      log_format: ""
+      enabled: true
+
+# 邮件（SMTP）、飞书、钉钉、企业微信、Telegram 等通知渠道
+# 推荐直接登录 Web 管理后台「通知渠道」页面可视化配置、多渠道启用与一键测试，
+# 保存后会自动持久化到此文件（无需手工编辑）。
+notify: {}

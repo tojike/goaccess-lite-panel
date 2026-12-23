@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>GoAccess-Lite-Panel (GALP)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #f4f6f9;
+      --bg-dark: #0f141c;
+      --surface-light: #ffffff;
+      --surface-dark: #161d27;
+      --surface-alt-light: #f8fafc;
+      --surface-alt-dark: #1c2532;
+      --border-light: #dce2ec;
+      --border-dark: #2a3547;
+      --text-light: #182230;
+      --text-dark: #e6edf7;
+      --muted-light: #59677b;
+      --muted-dark: #94a3b8;
+      --brand-light: #1d4ed8;
+      --brand-dark: #60a5fa;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #081224;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --danger: var(--danger-light);
+      --ok: var(--ok-light);
+      --scroll-track: #e9eef5;
+      --scroll-thumb: #9aa7ba;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --danger: var(--danger-dark);
+        --ok: var(--ok-dark);
+        --scroll-track: #161d27;
+        --scroll-thumb: #475569;
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --scroll-track: light-dark(#e9eef5, #161d27);
+        --scroll-thumb: light-dark(#9aa7ba, #475569);
+      }
+    }
+
+    :root {
+      accent-color: var(--brand);
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    [hidden] { display: none !important; }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity .15s, border-color .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--brand); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: var(--brand);
+    }
+    .btn-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+    }
+    .btn-sm { padding: 4px 10px; font-size: 12.5px; }
+
+    /* Inputs */
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: max(14px, 0.95rem);
+    }
+    input:user-invalid, select:user-invalid {
+      border-color: var(--danger);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .08);
+    }
+    .login-card h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    .login-card .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pw-wrap {
+      display: flex;
+      gap: 6px;
+    }
+    .pw-wrap input { flex: 1; }
+    .err-box {
+      padding: 8px 12px;
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .nav-tab {
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .nav-tab[aria-selected="true"] {
+      background: color-mix(in srgb, var(--brand) 12%, transparent);
+      color: var(--brand);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Reports View */
+    .reports-view {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .sidebar-head search { flex: 1; }
+    .tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .tree details {
+      margin-bottom: 4px;
+    }
+    .tree summary {
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tree summary::-webkit-details-marker { display: none; }
+    .tree summary:hover { background: var(--surface-alt); }
+    .tree .month-group {
+      padding-inline-start: 12px;
+    }
+    .tree .month-group summary {
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .report-item {
+      width: 100%;
+      text-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 6px 20px;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .report-item:hover { background: var(--surface-alt); }
+    .report-item[aria-current="page"] {
+      background: color-mix(in srgb, var(--brand) 14%, transparent);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .report-size {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .viewer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .viewer-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .viewer-actions { display: flex; gap: 6px; }
+    .viewer iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #fff;
+    }
+    .empty-state {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      padding: 32px;
+    }
+
+    /* Settings & Tasks Panels */
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    fieldset.card {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    fieldset.card legend {
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 0 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .site-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 160px auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      margin-bottom: 8px;
+    }
+    .wh-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .wh-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .quick-add {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: sticky;
+      bottom: 0;
+    }
+
+    /* Terminal Log Output */
+    .log-box {
+      color-scheme: dark;
+      background: #0b1017;
+      color: #d7e2f2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #243042;
+      min-height: 280px;
+      max-height: 60vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      inset-inline-end: 18px;
+      inset-block-end: 18px;
+      max-width: 420px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+      font-size: 13.5px;
+      z-index: 999;
+    }
+    .toast[data-type="ok"] { border-inline-start: 4px solid var(--ok); }
+    .toast[data-type="err"] { border-inline-start: 4px solid var(--danger); }
+
+    @media (max-width: 760px) {
+      .reports-view { flex-direction: column; }
+      .sidebar { width: 100%; max-height: 240px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .site-row { grid-template-columns: 1fr; }
+      .badge.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <main id="login-view" class="login-wrap" hidden>
+    <section class="login-card" aria-labelledby="login-heading">
+      <h1 id="login-heading">GoAccess-Lite-Panel</h1>
+      <p class="subtitle">轻量级 Nginx 日志切割与 GoAccess 报告面板</p>
+      <form id="login-form" class="login-form" method="post" aria-labelledby="login-heading">
+        <div id="login-err" class="err-box" role="alert" hidden></div>
+        <div class="field">
+          <label for="login-user">管理员账号</label>
+          <input id="login-user" name="username" type="text" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required>
+        </div>
+        <div class="field">
+          <label for="login-pass">密码</label>
+          <div class="pw-wrap">
+            <input id="login-pass" name="password" type="password" autocomplete="current-password" enterkeyhint="done" required>
+            <button id="toggle-pw" type="button" class="btn" aria-pressed="false">显示</button>
+          </div>
+        </div>
+        <button id="login-btn" type="submit" class="btn btn-primary">登录面板</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Main Panel View -->
+  <div id="app-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span>GALP</span>
+        <span id="meta-badge" class="badge hide-sm">加载中...</span>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="主导航">
+        <button id="tab-reports" type="button" class="nav-tab" role="tab" aria-selected="true" data-tab="reports">历史报告</button>
+        <button id="tab-notify" type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="notify">通知渠道</button>
+        <button id="tab-settings" type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="settings">系统配置</button>
+        <button id="tab-tasks" type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tasks">手动任务</button>
+      </nav>
+      <div class="topbar-right">
+        <button id="quick-run-btn" type="button" class="btn btn-primary btn-sm">立即切割</button>
+        <button id="logout-btn" type="button" class="btn btn-sm">退出</button>
+      </div>
+    </header>
+
+    <!-- Tab 1: Reports -->
+    <section id="panel-reports" class="reports-view" role="tabpanel" aria-labelledby="tab-reports">
+      <aside class="sidebar" aria-label="历史报告目录">
+        <div class="sidebar-head">
+          <search>
+            <input id="report-filter" type="search" placeholder="筛选站点或日期..." aria-label="筛选站点或日期">
+          </search>
+          <button id="refresh-reports-btn" type="button" class="btn btn-sm" title="刷新报告列表">刷新</button>
+        </div>
+        <div id="report-tree" class="tree"></div>
+      </aside>
+      <main class="viewer">
+        <div id="viewer-bar" class="viewer-bar" hidden>
+          <div id="viewer-title" class="viewer-title"></div>
+          <div class="viewer-actions">
+            <a id="viewer-newtab" class="btn btn-sm" target="_blank" rel="noopener">新标签页打开</a>
+            <a id="viewer-download" class="btn btn-sm">下载 HTML</a>
+            <button id="viewer-delete" type="button" class="btn btn-sm btn-danger">删除</button>
+          </div>
+        </div>
+        <iframe id="report-frame" title="GoAccess 报告预览" hidden></iframe>
+        <div id="viewer-empty" class="empty-state">
+          <div>
+            <p style="font-size:15px;font-weight:600;margin:0 0 6px">暂无选中的报告</p>
+            <p style="margin:0 0 14px">请从左侧选择历史报告，或点击右上角「立即切割」生成今日报告。</p>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- Tab 2: Notifications (Email + Multi-Channel Webhooks) -->
+    <section id="panel-notify" class="page-scroll" role="tabpanel" aria-labelledby="tab-notify" hidden>
+      <div class="container">
+        <form id="notify-form" method="post" aria-label="通知渠道配置">
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <fieldset class="card">
+              <legend>报告直达链接</legend>
+              <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">
+                <div class="field" style="flex:1;min-width:260px">
+                  <label for="cfg-baseurl">面板外部访问地址 (Base URL)</label>
+                  <input id="cfg-baseurl" name="base_url" type="url" placeholder="https://ops.example.com/ops-xxxx" autocorrect="off" autocapitalize="none" spellcheck="false">
+                  <span class="hint">邮件与飞书/钉钉卡片中的「在线查看完整报告」按钮将拼接此地址</span>
+                </div>
+                <button id="fill-baseurl-btn" type="button" class="btn btn-sm" style="margin-bottom:22px">填入当前地址</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="card">
+              <legend>邮件通知 (SMTP)</legend>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:6px">
+                <label class="check-row" for="cfg-email-enabled">
+                  <input id="cfg-email-enabled" type="checkbox">
+                  <span>启用邮件通知</span>
+                </label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                  <select id="smtp-preset" aria-label="常用邮箱预设" style="width:auto;padding:4px 8px;font-size:12.5px">
+                    <option value="">常用 SMTP 预设...</option>
+                    <option value="smtp.qq.com:465">QQ 邮箱 (465 SSL)</option>
+                    <option value="smtp.163.com:465">网易 163 邮箱 (465 SSL)</option>
+                    <option value="smtp.qiye.aliyun.com:465">阿里企业邮箱 (465 SSL)</option>
+                    <option value="smtp.exmail.qq.com:465">腾讯企业邮箱 (465 SSL)</option>
+                    <option value="smtp.gmail.com:587">Gmail (587 STARTTLS)</option>
+                  </select>
+                  <button id="test-email-btn" type="button" class="btn btn-sm">发送测试邮件</button>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="cfg-smtp-host">SMTP 服务器</label>
+                  <input id="cfg-smtp-host" type="text" placeholder="smtp.qq.com" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-smtp-port">端口 (465 SSL / 587 STARTTLS)</label>
+                  <input id="cfg-smtp-port" type="number" min="1" max="65535" value="465">
+                </div>
+                <div class="field">
+                  <label for="cfg-smtp-user">发件账号</label>
+                  <input id="cfg-smtp-user" type="text" placeholder="bot@qq.com" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-smtp-pass">密码 / 授权码</label>
+                  <input id="cfg-smtp-pass" type="password" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="cfg-smtp-from">发件人地址（留空同账号）</label>
+                  <input id="cfg-smtp-from" type="text" placeholder="可选" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-smtp-to">收件人（逗号分隔多个）</label>
+                  <input id="cfg-smtp-to" type="text" placeholder="admin@example.com, ops@example.com" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+              </div>
+              <div style="margin-top:10px">
+                <label class="check-row" for="cfg-smtp-attach">
+                  <input id="cfg-smtp-attach" type="checkbox">
+                  <span>将生成的中文 GoAccess HTML 报告作为邮件附件发送（超过 25MB 自动改为仅发送在线链接）</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="card">
+              <legend>机器人通知（飞书 / 钉钉 / 企业微信 / Telegram / 自定义）</legend>
+              <p class="hint" style="margin:6px 0 10px">支持同时添加并启用多个群机器人，每个渠道可独立开关与测试发送，无需手动编辑 YAML。</p>
+              <div id="webhooks-list"></div>
+              <div class="quick-add">
+                <button type="button" class="btn btn-sm" data-add-wh="feishu">+ 添加飞书</button>
+                <button type="button" class="btn btn-sm" data-add-wh="dingtalk">+ 添加钉钉</button>
+                <button type="button" class="btn btn-sm" data-add-wh="wecom">+ 添加企业微信</button>
+                <button type="button" class="btn btn-sm" data-add-wh="telegram">+ 添加 Telegram</button>
+                <button type="button" class="btn btn-sm" data-add-wh="custom">+ 添加自定义 Webhook</button>
+              </div>
+            </fieldset>
+
+            <div class="action-bar">
+              <span class="hint">修改后实时持久化到 config.yaml，密钥与密码自动脱敏存储</span>
+              <button id="save-notify-btn" type="submit" class="btn btn-primary">保存通知配置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 3: Settings -->
+    <section id="panel-settings" class="page-scroll" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="container">
+        <form id="config-form" method="post" aria-label="系统配置">
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <fieldset class="card">
+              <legend>基础与安全入口</legend>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfg-secpath">安全访问路径 (Secret Path)</label>
+                  <input id="cfg-secpath" name="security_path" type="text" required pattern="/[^/\s].*" autocorrect="off" autocapitalize="none" spellcheck="false">
+                  <span class="hint">修改后立即生效并自动跳转到新路径</span>
+                </div>
+                <div class="field" style="justify-content:center">
+                  <label class="check-row" for="cfg-trustproxy">
+                    <input id="cfg-trustproxy" type="checkbox">
+                    <span>信任反向代理头 (X-Forwarded-For/Proto)</span>
+                  </label>
+                  <span class="hint">若通过 Nginx 反代访问请勾选</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="card">
+              <legend>定时切割与 GoAccess 参数</legend>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="cfg-cron">定时 Cron 表达式</label>
+                  <input id="cfg-cron" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false">
+                  <span class="hint">支持 6 位(含秒) 如 0 1 0 * * * 或 5 位 1 0 * * *</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-pid">Nginx PID 路径</label>
+                  <input id="cfg-pid" type="text" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-reloadcmd">自定义重载命令（可选）</label>
+                  <input id="cfg-reloadcmd" type="text" placeholder="留空则向 PID 发 SIGUSR1" autocorrect="off" autocapitalize="none" spellcheck="false">
+                  <span class="hint">Docker 部署可填 docker exec nginx nginx -s reopen</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-retention">日志与报告保留天数</label>
+                  <input id="cfg-retention" type="number" min="1" max="3650" required>
+                </div>
+                <div class="field">
+                  <label for="cfg-reportdir">报告存储目录</label>
+                  <input id="cfg-reportdir" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-archivedir">归档日志目录 (.log.gz)</label>
+                  <input id="cfg-archivedir" type="text" required autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+              </div>
+              <div class="grid-3" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+                <div class="field">
+                  <label for="cfg-gabin">GoAccess 路径 <span id="ga-status" class="hint"></span></label>
+                  <input id="cfg-gabin" type="text" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-galang">报告语言 (LANG)</label>
+                  <input id="cfg-galang" type="text" placeholder="zh_CN.UTF-8" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-gaformat">默认日志格式</label>
+                  <input id="cfg-gaformat" type="text" placeholder="COMBINED" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-gadate">日期格式</label>
+                  <input id="cfg-gadate" type="text" placeholder="%d/%b/%Y" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-gatime">时间格式</label>
+                  <input id="cfg-gatime" type="text" placeholder="%H:%M:%S" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="cfg-gaextra">附加参数（空格分隔）</label>
+                  <input id="cfg-gaextra" type="text" placeholder="--ignore-crawlers --anonymize-ip" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="card">
+              <legend>Nginx 多站点日志配置</legend>
+              <div id="sites-list" style="margin-top:8px"></div>
+              <button id="add-site-btn" type="button" class="btn btn-sm">+ 添加站点</button>
+            </fieldset>
+
+            <div class="action-bar">
+              <span id="cfg-meta" class="hint">保存后将原子写入 config.yaml 并自动热重载定时任务</span>
+              <button id="save-cfg-btn" type="submit" class="btn btn-primary">保存并热重载配置</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Password Change Form (separate form, never nested) -->
+        <form id="pw-form" method="post" aria-label="修改管理员密码">
+          <fieldset class="card">
+            <legend>修改管理员账号密码</legend>
+            <div class="grid-3">
+              <div class="field">
+                <label for="pw-cur">当前密码</label>
+                <input id="pw-cur" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="field">
+                <label for="pw-user">管理员账号（可选修改）</label>
+                <input id="pw-user" type="text" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="pw-new">新密码（至少 6 位）</label>
+                <input id="pw-new" type="password" autocomplete="new-password" minlength="6" required>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button id="save-pw-btn" type="submit" class="btn">更新密码</button>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 3: Manual Tasks -->
+    <section id="panel-tasks" class="page-scroll" role="tabpanel" aria-labelledby="tab-tasks" hidden>
+      <div class="container">
+        <fieldset class="card">
+          <legend>手动触发日志切割与 GoAccess 分析</legend>
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:8px">
+            <div class="field" style="min-width:200px">
+              <label for="run-site">目标站点</label>
+              <select id="run-site">
+                <option value="">全部已启用站点</option>
+              </select>
+            </div>
+            <label class="check-row" for="run-notify" style="padding-bottom:8px">
+              <input id="run-notify" type="checkbox" checked>
+              <span>完成后发送通知</span>
+            </label>
+            <button id="trigger-run-btn" type="button" class="btn btn-primary">立即执行今日切割与分析</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>实时执行日志 <span id="run-badge" class="badge" style="margin-inline-start:8px">空闲</span></legend>
+          <pre id="run-logs" class="log-box" aria-live="polite">暂无执行记录，点击上方按钮开始测试。</pre>
+        </fieldset>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+  (() => {
+    const BASE = location.pathname.replace(/\/+$/, '');
+    const state = {
+      reports: [],
+      selectedRel: '',
+      cfg: null,
+      pollTimer: null,
+      toastTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, opts = {}) {
+      const headers = Object.assign({ 'X-Requested-With': 'GALP' }, opts.headers || {});
+      if (opts.body && typeof opts.body === 'object') {
+        headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(opts.body);
+      }
+      const res = await fetch(BASE + path, { credentials: 'same-origin', ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && path !== '/api/login' && path !== '/api/session') {
+        showLogin();
+        throw new Error('会话已过期，请重新登录');
+      }
+      if (!res.ok) {
+        throw new Error(data.error || ('请求失败: HTTP ' + res.status));
+      }
+      return data;
+    }
+
+    function toast(msg, type = 'ok') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.dataset.type = type;
+      el.hidden = false;
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => { el.hidden = true; }, 3800);
+    }
+
+    function fmtBytes(n) {
+      if (!n || n < 1024) return (n || 0) + ' B';
+      const u = ['KB', 'MB', 'GB'];
+      let i = -1;
+      do { n /= 1024; i++; } while (n >= 1024 && i < u.length - 1);
+      return n.toFixed(1) + ' ' + u[i];
+    }
+
+    function showLogin() {
+      $('app-view').hidden = true;
+      $('login-view').hidden = false;
+      $('login-user').focus();
+    }
+
+    async function showApp() {
+      $('login-view').hidden = true;
+      $('app-view').hidden = false;
+      await Promise.all([loadReports(), loadConfig(), refreshRunStatus()]);
+    }
+
+    // Tabs
+    function switchTab(name) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.setAttribute('aria-selected', String(btn.dataset.tab === name));
+      });
+      $('panel-reports').hidden = name !== 'reports';
+      $('panel-notify').hidden = name !== 'notify';
+      $('panel-settings').hidden = name !== 'settings';
+      $('panel-tasks').hidden = name !== 'tasks';
+      if (name === 'tasks') refreshRunStatus();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Login
+    $('toggle-pw').addEventListener('click', () => {
+      const inp = $('login-pass');
+      const btn = $('toggle-pw');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(show));
+      btn.textContent = show ? '隐藏' : '显示';
+    });
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = $('login-err');
+      errBox.hidden = true;
+      const btn = $('login-btn');
+      btn.disabled = true;
+      try {
+        await api('/api/login', {
+          method: 'POST',
+          body: { username: $('login-user').value.trim(), password: $('login-pass').value }
+        });
+        $('login-pass').value = '';
+        await showApp();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.hidden = false;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('logout-btn').addEventListener('click', async () => {
+      await api('/api/logout', { method: 'POST' }).catch(() => {});
+      showLogin();
+    });
+
+    // Reports
+    async function loadReports() {
+      const data = await api('/api/reports');
+      state.reports = data.sites || [];
+      updateMetaBadge(data.mem_mb, data.next_run);
+      renderTree();
+
+      // Check URL hash deep link (#report=site/YYYY-MM/YYYY-MM-DD.html)
+      const hashMatch = location.hash.match(/report=([^&]+)/);
+      if (hashMatch) {
+        const target = decodeURIComponent(hashMatch[1]);
+        if (hasReport(target)) {
+          selectReport(target);
+          return;
+        }
+      }
+      if (state.selectedRel && hasReport(state.selectedRel)) {
+        selectReport(state.selectedRel);
+        return;
+      }
+      // Auto-select latest report if available
+      if (state.reports.length && state.reports[0].months.length && state.reports[0].months[0].files.length) {
+        selectReport(state.reports[0].months[0].files[0].rel);
+      } else {
+        selectReport('');
+      }
+    }
+
+    function hasReport(rel) {
+      return state.reports.some(s => s.months.some(m => m.files.some(f => f.rel === rel)));
+    }
+
+    function renderTree() {
+      const container = $('report-tree');
+      const kw = $('report-filter').value.trim().toLowerCase();
+      container.replaceChildren();
+
+      if (!state.reports.length) {
+        const p = document.createElement('p');
+        p.className = 'hint';
+        p.style.padding = '12px';
+        p.textContent = '尚未生成任何历史报告';
+        container.appendChild(p);
+        return;
+      }
+
+      state.reports.forEach((site, sIdx) => {
+        const siteDet = document.createElement('details');
+        siteDet.open = sIdx === 0 || kw !== '';
+        const siteSum = document.createElement('summary');
+        const siteLabel = document.createElement('span');
+        siteLabel.textContent = site.site;
+        const siteCount = document.createElement('span');
+        siteCount.className = 'report-size';
+        siteCount.textContent = site.months.reduce((a, m) => a + m.files.length, 0) + ' 份';
+        siteSum.append(siteLabel, siteCount);
+        siteDet.appendChild(siteSum);
+
+        let matchedInSite = 0;
+        site.months.forEach((m, mIdx) => {
+          const files = m.files.filter(f => !kw || f.rel.toLowerCase().includes(kw));
+          if (!files.length) return;
+          matchedInSite += files.length;
+
+          const mDet = document.createElement('details');
+          mDet.className = 'month-group';
+          mDet.open = (sIdx === 0 && mIdx === 0) || kw !== '';
+          const mSum = document.createElement('summary');
+          mSum.textContent = m.ym;
+          mDet.appendChild(mSum);
+
+          files.forEach(f => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'report-item';
+            btn.dataset.rel = f.rel;
+            if (f.rel === state.selectedRel) btn.setAttribute('aria-current', 'page');
+            const dSpan = document.createElement('span');
+            dSpan.textContent = f.date;
+            const sSpan = document.createElement('span');
+            sSpan.className = 'report-size';
+            sSpan.textContent = fmtBytes(f.size);
+            btn.append(dSpan, sSpan);
+            btn.addEventListener('click', () => selectReport(f.rel));
+            mDet.appendChild(btn);
+          });
+          siteDet.appendChild(mDet);
+        });
+
+        if (matchedInSite > 0) container.appendChild(siteDet);
+      });
+    }
+
+    function selectReport(rel) {
+      state.selectedRel = rel;
+      document.querySelectorAll('.report-item').forEach(el => {
+        if (el.dataset.rel === rel) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+      });
+
+      const frame = $('report-frame');
+      const bar = $('viewer-bar');
+      const empty = $('viewer-empty');
+
+      if (!rel) {
+        frame.hidden = true;
+        frame.src = 'about:blank';
+        bar.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+
+      const encodedPath = rel.split('/').map(encodeURIComponent).join('/');
+      const url = BASE + '/reports/' + encodedPath;
+      $('viewer-title').textContent = rel.replace(/\.html$/, '');
+      $('viewer-newtab').href = url;
+      $('viewer-download').href = url + '?download=1';
+      frame.src = url;
+      frame.hidden = false;
+      bar.hidden = false;
+      empty.hidden = true;
+      history.replaceState(null, '', '#report=' + encodeURIComponent(rel));
+    }
+
+    $('report-filter').addEventListener('input', renderTree);
+    $('refresh-reports-btn').addEventListener('click', () => loadReports().then(() => toast('报告列表已刷新')));
+    $('viewer-delete').addEventListener('click', async () => {
+      if (!state.selectedRel) return;
+      if (!confirm('确认删除报告 ' + state.selectedRel + ' ？（不会删除 .log.gz 归档日志）')) return;
+      try {
+        const encoded = state.selectedRel.split('/').map(encodeURIComponent).join('/');
+        await api('/api/reports/' + encoded, { method: 'DELETE' });
+        toast('报告已删除');
+        state.selectedRel = '';
+        await loadReports();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    // Config
+    async function loadConfig() {
+      const data = await api('/api/config');
+      state.cfg = data.config;
+      const c = state.cfg;
+      updateMetaBadge(data.mem_mb, data.next_run);
+
+      $('cfg-secpath').value = c.server.security_path || '';
+      $('cfg-baseurl').value = c.notify.base_url || '';
+      $('cfg-trustproxy').checked = !!c.server.trust_proxy;
+      $('pw-user').value = c.auth.username || 'admin';
+
+      $('cfg-cron').value = c.tasks.cron || '';
+      $('cfg-pid').value = c.tasks.nginx_pid || '';
+      $('cfg-reloadcmd').value = c.tasks.reload_cmd || '';
+      $('cfg-retention').value = c.tasks.retention_days || 30;
+      $('cfg-reportdir').value = c.tasks.report_dir || '';
+      $('cfg-archivedir').value = c.tasks.archive_dir || '';
+
+      $('cfg-gabin').value = c.goaccess.bin_path || '';
+      $('ga-status').textContent = data.goaccess_ok ? '(已检测到)' : '(未找到，请确认安装路径)';
+      $('cfg-galang').value = c.goaccess.lang || 'zh_CN.UTF-8';
+      $('cfg-gaformat').value = c.goaccess.log_format || 'COMBINED';
+      $('cfg-gadate').value = c.goaccess.date_format || '';
+      $('cfg-gatime').value = c.goaccess.time_format || '';
+      $('cfg-gaextra').value = (c.goaccess.extra_args || []).join(' ');
+
+      renderSites(c.tasks.sites || []);
+      populateRunSites(c.tasks.sites || []);
+
+      $('cfg-email-enabled').checked = !!c.notify.email.enabled;
+      $('cfg-smtp-host').value = c.notify.email.smtp_host || '';
+      $('cfg-smtp-port').value = c.notify.email.smtp_port || 465;
+      $('cfg-smtp-user').value = c.notify.email.username || '';
+      $('cfg-smtp-pass').value = c.notify.email.password || '';
+      $('cfg-smtp-from').value = c.notify.email.from || '';
+      $('cfg-smtp-to').value = (c.notify.email.to || []).join(', ');
+      $('cfg-smtp-attach').checked = !!c.notify.email.attach_html;
+
+      renderWebhooks(c.notify.webhooks || []);
+    }
+
+    const WH_META = {
+      feishu:   { label: '飞书通知',   urlPh: 'https://open.feishu.cn/open-apis/bot/v2/hook/...', secretLbl: '加签密钥（可选）' },
+      dingtalk: { label: '钉钉通知',   urlPh: 'https://oapi.dingtalk.com/robot/send?access_token=...', secretLbl: '加签密钥 SEC...（可选）' },
+      wecom:    { label: '企业微信',   urlPh: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...', secretLbl: '密钥（无需填写）' },
+      telegram: { label: 'Telegram',  urlPh: '留空使用官方 API，或填反代 URL', secretLbl: 'Bot Token' },
+      custom:   { label: '自定义 Hook', urlPh: 'https://example.com/webhook', secretLbl: '密钥（可选）' }
+    };
+
+    function renderWebhooks(list) {
+      const box = $('webhooks-list');
+      box.replaceChildren();
+      if (!list.length) {
+        const p = document.createElement('p');
+        p.className = 'hint';
+        p.textContent = '暂未添加任何机器人渠道，点击下方按钮快速添加。';
+        box.appendChild(p);
+        return;
+      }
+      list.forEach(wh => box.appendChild(createWebhookCard(wh)));
+    }
+
+    function createWebhookCard(wh) {
+      const type = wh.type || 'feishu';
+      const meta = WH_META[type] || WH_META.custom;
+      const card = document.createElement('div');
+      card.className = 'wh-card';
+      card.dataset.id = wh.id || '';
+
+      const head = document.createElement('div');
+      head.className = 'wh-card-head';
+
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+
+      const chkLbl = document.createElement('label');
+      chkLbl.className = 'check-row';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = wh.enabled !== false;
+      chk.dataset.role = 'enabled';
+      chkLbl.append(chk, document.createTextNode('启用'));
+
+      const nameIn = document.createElement('input');
+      nameIn.type = 'text';
+      nameIn.value = wh.name || meta.label;
+      nameIn.placeholder = '渠道名称';
+      nameIn.dataset.role = 'name';
+      nameIn.style.width = '160px';
+
+      const typeSel = document.createElement('select');
+      typeSel.dataset.role = 'type';
+      typeSel.style.width = '140px';
+      [
+        ['feishu', '飞书 (Feishu)'],
+        ['dingtalk', '钉钉 (DingTalk)'],
+        ['wecom', '企业微信 (WeCom)'],
+        ['telegram', 'Telegram Bot'],
+        ['custom', '自定义 Webhook']
+      ].forEach(([v, txt]) => typeSel.appendChild(new Option(txt, v)));
+      typeSel.value = type;
+
+      left.append(chkLbl, nameIn, typeSel);
+
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex;gap:6px';
+      const testBtn = document.createElement('button');
+      testBtn.type = 'button';
+      testBtn.className = 'btn btn-sm';
+      testBtn.textContent = '发送测试';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-sm btn-danger';
+      delBtn.textContent = '删除';
+      right.append(testBtn, delBtn);
+      head.append(left, right);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid-3';
+
+      const urlField = document.createElement('div');
+      urlField.className = 'field';
+      const urlLbl = document.createElement('label');
+      urlLbl.textContent = 'Webhook URL';
+      const urlIn = document.createElement('input');
+      urlIn.type = 'url';
+      urlIn.value = wh.url || '';
+      urlIn.placeholder = meta.urlPh;
+      urlIn.dataset.role = 'url';
+      urlIn.autocapitalize = 'none';
+      urlIn.spellcheck = false;
+      urlField.append(urlLbl, urlIn);
+
+      const secField = document.createElement('div');
+      secField.className = 'field';
+      const secLbl = document.createElement('label');
+      secLbl.textContent = meta.secretLbl;
+      const secIn = document.createElement('input');
+      secIn.type = 'password';
+      secIn.value = wh.secret || '';
+      secIn.autocomplete = 'off';
+      secIn.dataset.role = 'secret';
+      secField.append(secLbl, secIn);
+
+      const chatField = document.createElement('div');
+      chatField.className = 'field';
+      chatField.hidden = type !== 'telegram';
+      const chatLbl = document.createElement('label');
+      chatLbl.textContent = 'Telegram Chat ID';
+      const chatIn = document.createElement('input');
+      chatIn.type = 'text';
+      chatIn.value = wh.chat_id || '';
+      chatIn.placeholder = '-1001234567890';
+      chatIn.dataset.role = 'chat_id';
+      chatIn.autocapitalize = 'none';
+      chatIn.spellcheck = false;
+      chatField.append(chatLbl, chatIn);
+
+      grid.append(urlField, secField, chatField);
+      card.append(head, grid);
+
+      const readCard = () => ({
+        id: card.dataset.id || '',
+        name: nameIn.value.trim(),
+        type: typeSel.value,
+        enabled: chk.checked,
+        url: urlIn.value.trim(),
+        secret: secIn.value,
+        chat_id: chatIn.value.trim()
+      });
+
+      typeSel.addEventListener('change', () => {
+        const m = WH_META[typeSel.value] || WH_META.custom;
+        urlIn.placeholder = m.urlPh;
+        secLbl.textContent = m.secretLbl;
+        chatField.hidden = typeSel.value !== 'telegram';
+      });
+
+      delBtn.addEventListener('click', () => {
+        card.remove();
+        if (!$('webhooks-list').querySelector('.wh-card')) renderWebhooks([]);
+      });
+
+      testBtn.addEventListener('click', async () => {
+        testBtn.disabled = true;
+        try {
+          await api('/api/notify/test', {
+            method: 'POST',
+            body: { channel: 'webhook', base_url: $('cfg-baseurl').value.trim(), webhook: readCard() }
+          });
+          toast('[' + (nameIn.value.trim() || typeSel.value) + '] 测试消息发送成功');
+        } catch (err) {
+          toast('测试失败: ' + err.message, 'err');
+        } finally {
+          testBtn.disabled = false;
+        }
+      });
+
+      return card;
+    }
+
+    document.querySelectorAll('[data-add-wh]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const box = $('webhooks-list');
+        if (!box.querySelector('.wh-card')) box.replaceChildren();
+        const kind = btn.dataset.addWh;
+        const meta = WH_META[kind] || WH_META.custom;
+        box.appendChild(createWebhookCard({ name: meta.label, type: kind, enabled: true }));
+      });
+    });
+
+    $('fill-baseurl-btn').addEventListener('click', () => {
+      $('cfg-baseurl').value = location.origin + BASE;
+      toast('已填入当前面板地址');
+    });
+
+    $('smtp-preset').addEventListener('change', (e) => {
+      const v = e.target.value;
+      if (!v) return;
+      const [host, port] = v.split(':');
+      $('cfg-smtp-host').value = host;
+      $('cfg-smtp-port').value = port;
+      e.target.value = '';
+    });
+
+    function renderSites(sites) {
+      const list = $('sites-list');
+      list.replaceChildren();
+      sites.forEach((s) => list.appendChild(createSiteRow(s)));
+    }
+
+    function createSiteRow(s = { name: '', log_path: '', log_format: '', enabled: true }) {
+      const row = document.createElement('div');
+      row.className = 'site-row';
+
+      const nameIn = document.createElement('input');
+      nameIn.type = 'text';
+      nameIn.placeholder = '站点名称 (如 main)';
+      nameIn.value = s.name || '';
+      nameIn.dataset.role = 'name';
+      nameIn.required = true;
+
+      const pathIn = document.createElement('input');
+      pathIn.type = 'text';
+      pathIn.placeholder = '/var/log/nginx/access.log';
+      pathIn.value = s.log_path || '';
+      pathIn.dataset.role = 'log_path';
+      pathIn.required = true;
+
+      const fmtIn = document.createElement('input');
+      fmtIn.type = 'text';
+      fmtIn.placeholder = '格式覆盖 (可选)';
+      fmtIn.value = s.log_format || '';
+      fmtIn.dataset.role = 'log_format';
+
+      const chkLbl = document.createElement('label');
+      chkLbl.className = 'check-row';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = s.enabled !== false;
+      chk.dataset.role = 'enabled';
+      chkLbl.append(chk, document.createTextNode('启用'));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-sm btn-danger';
+      delBtn.textContent = '删除';
+      delBtn.addEventListener('click', () => row.remove());
+
+      row.append(nameIn, pathIn, fmtIn, chkLbl, delBtn);
+      return row;
+    }
+
+    $('add-site-btn').addEventListener('click', () => {
+      $('sites-list').appendChild(createSiteRow());
+    });
+
+    function collectNotifyFromForm() {
+      const emailTo = $('cfg-smtp-to').value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      const webhooks = Array.from(document.querySelectorAll('#webhooks-list .wh-card')).map(card => ({
+        id: card.dataset.id || '',
+        name: card.querySelector('[data-role="name"]').value.trim(),
+        type: card.querySelector('[data-role="type"]').value,
+        enabled: card.querySelector('[data-role="enabled"]').checked,
+        url: card.querySelector('[data-role="url"]').value.trim(),
+        secret: card.querySelector('[data-role="secret"]').value,
+        chat_id: card.querySelector('[data-role="chat_id"]').value.trim()
+      }));
+      return {
+        base_url: $('cfg-baseurl').value.trim(),
+        email: {
+          enabled: $('cfg-email-enabled').checked,
+          smtp_host: $('cfg-smtp-host').value.trim(),
+          smtp_port: parseInt($('cfg-smtp-port').value, 10) || 465,
+          username: $('cfg-smtp-user').value.trim(),
+          password: $('cfg-smtp-pass').value,
+          from: $('cfg-smtp-from').value.trim(),
+          to: emailTo,
+          attach_html: $('cfg-smtp-attach').checked
+        },
+        webhooks
+      };
+    }
+
+    function collectConfigFromForm() {
+      const sites = Array.from(document.querySelectorAll('#sites-list .site-row')).map(row => ({
+        name: row.querySelector('[data-role="name"]').value.trim(),
+        log_path: row.querySelector('[data-role="log_path"]').value.trim(),
+        log_format: row.querySelector('[data-role="log_format"]').value.trim(),
+        enabled: row.querySelector('[data-role="enabled"]').checked
+      })).filter(s => s.name || s.log_path);
+
+      const extraRaw = $('cfg-gaextra').value.trim();
+      const extraArgs = extraRaw ? extraRaw.split(/\s+/) : [];
+
+      return {
+        server: {
+          port: state.cfg ? state.cfg.server.port : 8899,
+          security_path: $('cfg-secpath').value.trim(),
+          trust_proxy: $('cfg-trustproxy').checked
+        },
+        auth: state.cfg ? state.cfg.auth : { username: 'admin' },
+        goaccess: {
+          bin_path: $('cfg-gabin').value.trim(),
+          lang: $('cfg-galang').value.trim(),
+          log_format: $('cfg-gaformat').value.trim(),
+          date_format: $('cfg-gadate').value.trim(),
+          time_format: $('cfg-gatime').value.trim(),
+          extra_args: extraArgs
+        },
+        tasks: {
+          cron: $('cfg-cron').value.trim(),
+          nginx_pid: $('cfg-pid').value.trim(),
+          reload_cmd: $('cfg-reloadcmd').value.trim(),
+          retention_days: parseInt($('cfg-retention').value, 10) || 30,
+          report_dir: $('cfg-reportdir').value.trim(),
+          archive_dir: $('cfg-archivedir').value.trim(),
+          sites
+        }
+      };
+    }
+
+    $('notify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('save-notify-btn');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/notify', { method: 'PUT', body: collectNotifyFromForm() });
+        if (state.cfg && res.notify) state.cfg.notify = res.notify;
+        renderWebhooks((res.notify && res.notify.webhooks) || []);
+        toast('通知渠道配置已保存');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('test-email-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const n = collectNotifyFromForm();
+        await api('/api/notify/test', {
+          method: 'POST',
+          body: { channel: 'email', base_url: n.base_url, email: n.email }
+        });
+        toast('测试邮件发送成功');
+      } catch (err) {
+        toast('测试失败: ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('config-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('save-cfg-btn');
+      btn.disabled = true;
+      try {
+        const payload = collectConfigFromForm();
+        const res = await api('/api/config', { method: 'PUT', body: payload });
+        toast('配置已保存并热重载');
+        if (res.path_changed && res.security_path) {
+          setTimeout(() => { location.href = res.security_path + '/'; }, 600);
+          return;
+        }
+        await loadConfig();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('pw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('save-pw-btn');
+      btn.disabled = true;
+      try {
+        await api('/api/password', {
+          method: 'POST',
+          body: {
+            current_password: $('pw-cur').value,
+            new_username: $('pw-user').value.trim(),
+            new_password: $('pw-new').value
+          }
+        });
+        $('pw-cur').value = '';
+        $('pw-new').value = '';
+        toast('管理员凭据已更新，其他设备会话已自动失效');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Manual Run & Live Logs
+    function populateRunSites(sites) {
+      const sel = $('run-site');
+      const prev = sel.value;
+      sel.replaceChildren(new Option('全部已启用站点', ''));
+      sites.filter(s => s.enabled).forEach(s => sel.appendChild(new Option(s.name, s.name)));
+      sel.value = prev;
+    }
+
+    async function triggerRun(site, sendNotify) {
+      switchTab('tasks');
+      try {
+        await api('/api/run', { method: 'POST', body: { site, send_notify: sendNotify } });
+        toast('任务已启动，正在实时输出日志');
+        startPolling();
+      } catch (err) {
+        toast(err.message, 'err');
+        refreshRunStatus();
+      }
+    }
+
+    $('trigger-run-btn').addEventListener('click', () => {
+      triggerRun($('run-site').value, $('run-notify').checked);
+    });
+    $('quick-run-btn').addEventListener('click', () => {
+      triggerRun('', true);
+    });
+
+    function startPolling() {
+      clearInterval(state.pollTimer);
+      refreshRunStatus();
+      state.pollTimer = setInterval(refreshRunStatus, 1000);
+    }
+
+    async function refreshRunStatus() {
+      try {
+        const st = await api('/api/run/status');
+        const badge = $('run-badge');
+        const box = $('run-logs');
+        badge.textContent = st.running ? '执行中...' : (st.last_err ? '上次有告警' : '空闲');
+        $('trigger-run-btn').disabled = !!st.running;
+        $('quick-run-btn').disabled = !!st.running;
+        if (st.logs && st.logs.length) {
+          box.textContent = st.logs.join('\n');
+          box.scrollTop = box.scrollHeight;
+        }
+        if (!st.running && state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+          loadReports();
+        }
+      } catch (_) {}
+    }
+
+    function updateMetaBadge(memMB, nextRun) {
+      const parts = [];
+      if (typeof memMB === 'number') parts.push('内存 ' + memMB.toFixed(1) + 'MB');
+      if (nextRun) parts.push('下次执行 ' + nextRun);
+      $('meta-badge').textContent = parts.join(' · ') || '运行中';
+    }
+
+    // Bootstrap
+    (async () => {
+      try {
+        const sess = await api('/api/session');
+        if (sess.authenticated) {
+          await showApp();
+        } else {
+          showLogin();
+        }
+      } catch (_) {
+        showLogin();
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
